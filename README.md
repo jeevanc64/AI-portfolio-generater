@@ -168,28 +168,3 @@ Returns service readiness without exposing secrets:
 
 ---
 
-## 6. Key Contracts, Security Invariants & Agent Guidelines
-
-When modifying this codebase, preserve these invariants:
-
-1. **Preview / Export Parity:**
-   - Every theme exists in two places: React components in `frontend/src/components/templates/` and Jinja2/CSS in `backend/app/templates/`. Changes to template layout, section visibility, typography fallbacks, or color variables must stay aligned across both.
-   - Only sections with actual content render in `<nav>` and `<main>`. Both React (`getVisibleSections` in `frontend/src/utils/url.js`) and Jinja2 (`base.html`) skip empty sections and omit `#contact` when `email` and all `socials` are empty.
-   - `ThemeConfig.template` keys remain `"minimalist"`, `"developer"`, `"creative"`, and `ThemeConfig.font_family` keys remain `"Inter"`, `"Fira Code"`, `"Playfair Display"`, `"Space Grotesk"`.
-2. **Input & Output Sanitization:**
-   - **Never** disable Jinja2 `autoescape` in `backend/app/services/exporter.py`.
-   - Keep strict `^#[0-9a-fA-F]{6}$` hex validation on `primary_color` (both `schemas.py` and `url.js`) to prevent `<style>` breakout / CSS injection.
-   - External URLs (`live_url`, `repo_url`, `socials.*`) must only permit `http://`, `https://`, or `""` (reject `javascript:`, `data:`, `ftp:`).
-   - Project `image_url` data URIs must remain restricted to raster formats (`png`, `jpeg`, `jpg`, `webp`, `gif`) with a 5 MB cap—**never** allow `image/svg+xml` data URIs.
-   - Standalone HTML export (`buildStandaloneHtml` in `frontend/src/utils/readiness.js`) must continue HTML-escaping all user strings.
-3. **Client-Side State, Guest Mode & Supabase Sync:**
-   - **Guest Mode:** Uses `localStorage` keys `ai_portfolio_draft_v1`, `the_arcade_builds_v1` (max 20), and `the_arcade_settings_v1`.
-   - **Account Mode (`frontend/src/services/workspaceStorage.js`):** On sign-in/sign-up (`AuthModal.jsx`), `syncAndMigrateOnSignIn` migrates existing guest builds, draft, and settings into Supabase PostgreSQL (`portfolios`, `portfolio_drafts`, `workspace_settings`), clears the guest `localStorage` keys to prevent cross-account leakage, and debounces draft auto-saves.
-   - Avoid breaking stored JSON shapes (`PortfolioData` / `ThemeConfig`) without providing fallbacks in `App.jsx` and `workspaceStorage.js`.
-4. **THE ARCADE Design System Tokens (`frontend/tailwind.config.js`):**
-   - Dark-first grounds: `background` (`#111013`), `sidebar` (`#171519`), `surface` (`#1E1B20`), `surface-elevated` (`#252128`), 1px `border` (`#302B31`).
-   - Accents: `primary` (`#8F2948`), `secondary` (`#E47C82`), semantic `success` (`#4DA16F`), `warning` (`#BC8638`), `error` (`#ED6276`).
-   - Typography: `Inter` for UI/headings, `Source Code Pro` (`font-mono`) with `tabular-nums` for scores, timestamps, and URLs.
-   - Avoid heavy drop shadows, `backdrop-blur`, or decorative animations; respect `prefers-reduced-motion`.
-5. **Secrets Hygiene:**
-   - Never read, print, or commit `backend/.env` or API keys. Keep `.gitignore` covering `.env`, `backend/venv/`, `frontend/node_modules/`, and `frontend/dist/`.
