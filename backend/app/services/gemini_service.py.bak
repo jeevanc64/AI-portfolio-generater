@@ -1,0 +1,58 @@
+import os
+import asyncio
+from typing import Optional
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+from app.schemas import PortfolioData
+
+load_dotenv()
+
+SYSTEM_PROMPT = """
+You are an expert career coach and portfolio copywriter.
+Convert the user's resume or rough personal summary into a polished, structured portfolio JSON.
+
+Rules:
+1. Keep all facts truthful to the provided input. Do not invent fake companies, degrees, or URLs.
+2. Improve rough phrasing into concise, impactful portfolio copy (first-person for 'bio', action-oriented for 'experience' and 'projects').
+3. Assign unique short string IDs (e.g., "exp-1", "proj-1", "edu-1") to each list item.
+4. Always keep section_order as ["about", "experience", "projects", "skills", "education", "contact"].
+5. If a field (like GitHub or location) is missing from the input, leave it as an empty string "".
+6. Any populated URLs (live_url, repo_url, image_url, socials.*) must be full http:// or https:// URLs; otherwise leave them as an empty string "".
+"""
+
+_client: Optional[genai.Client] = None
+_client_api_key: Optional[str] = None
+
+def get_gemini_client() -> genai.Client:
+    """Return a lazy singleton Gemini client configured from GEMINI_API_KEY."""
+    global _client, _client_api_key
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
+    if _client is None or _client_api_key != api_key:
+        _client = genai.Client(api_key=api_key)
+        _client_api_key = api_key
+    return _client
+
+
+def generate_portfolio_from_text(raw_text: str) -> PortfolioData:
+    """Synchronous version of generate_portfolio_from_text for use in FastAPI threadpool."""
+    client = get_gemini_client()
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=f"Here is the user's resume or summary:\n\n{raw_text}",
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            response_mime_type="application/json",
+            response_schema=PortfolioData,
+            temperature=0.4,
+        ),
+    )
+
+    response_text = getattr(response, "text", None) if response is not None else None
+    if not response_text or not response_text.strip():
+        raise ValueError("Gemini returned an empty response.")
+
+    return PortfolioData.model_validate_json(response_text)

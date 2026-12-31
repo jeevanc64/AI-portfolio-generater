@@ -1,0 +1,41 @@
+/* Developer Template CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  .bio-text {
+    white-space: pre-line;
+  }
+}
+
+.hero-badge {
+  color: color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.tag {
+  color: color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.skill-pill {
+  color: color-mix(in srgb, var(--primary) 15%, transparent);
+}

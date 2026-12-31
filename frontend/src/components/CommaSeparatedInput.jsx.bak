@@ -1,0 +1,48 @@
+import { useEffect, useState } from "react";
+
+/**
+ * Parse comma-separated input, safely handling spaces, trailing commas, and delimiters.
+ * Users can type commas, spaces, and multi-word items naturally.
+ * State is synced on blur to avoid eating trailing delimiters on every keystroke.
+ */
+function parseCommaList(raw) {
+  if (typeof raw !== "string") return [];
+  // Split on commas, keep raw text until blur for natural typing
+  const parts = raw.split(",");
+  return parts
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
+/**
+ * Merge raw text state with parsed list on blur, preserving trailing content.
+ */
+function useCommaList(value, onChange) {
+  const [rawText, setRawText] = useState("");
+  const [parsed, setParsed] = useState(() => (value || []).filter(Boolean));
+
+  // Sync raw text when value changes (from parent)
+  useEffect(() => {
+    setRawText((value || []).join(", "));
+  }, [value]);
+
+  // When user types, update rawText; on blur, parse and persist
+  const handleChange = (e) => {
+    setRawText(e.target.value);
+  };
+
+  const handleBlur = () => {
+    const parsed = parseCommaList(rawText);
+    setParsed(parsed);
+    onChange(parsed);
+  };
+
+  // Keep displayed text in sync with parsed on focus
+  useEffect(() => {
+    if (!isFocused) {
+      setRawText(parsed.join(", "));
+    }
+  }, [parsed, isFocused]);
+
+  return { rawText, parsed, handleChange, handleBlur };
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="{{ 'dark' if theme.dark_mode else 'light' }} theme-{{ theme.template }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ portfolio.name }} — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    :root {
+      --primary: {{ theme.primary_color }};
+      {% if theme.font_family == 'Playfair Display' %}
+      --font-main: 'Playfair Display', Georgia, serif;
+      {% elif theme.font_family == 'Fira Code' %}
+      --font-main: 'Fira Code', monospace;
+      {% else %}
+      --font-main: '{{ theme.font_family }}', system-ui, sans-serif;
+      {% endif %}
+    }
+  </style>
+</head>
+<body>
+  {% set has_contact = portfolio.email or portfolio.socials.github or portfolio.socials.linkedin or portfolio.socials.twitter or portfolio.socials.website %}
+  <header class="hero">
+    <div class="container">
+      <div class="hero-badge">{{ portfolio.location or 'Portfolio' }}</div>
+      <h1>{{ portfolio.name }}</h1>
+      <p class="tagline">{{ portfolio.tagline }}</p>
+      <nav class="quick-nav">
+        {% for section in portfolio.section_order %}
+          {% if (section == "about" and portfolio.bio)
+             or (section == "experience" and portfolio.experience)
+             or (section == "projects" and portfolio.projects)
+             or (section == "skills" and portfolio.skills)
+             or (section == "education" and portfolio.education)
+             or (section == "contact" and has_contact) %}
+            <a href="#{{ section }}">{{ section | capitalize }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% for section in portfolio.section_order %}
+      {% if section == "about" and portfolio.bio %}
+      <section id="about" class="section-card">
+        <h2>About Me</h2>
+        <p class="bio-text">{{ portfolio.bio }}</p>
+      </section>
+
+      {% elif section == "experience" and portfolio.experience %}
+      <section id="experience" class="section-card">
+        <h2>Experience</h2>
+        <div class="timeline">
+          {% for exp in portfolio.experience %}
+          <article class="item-card">
+            <div class="item-header">
+              <h3>{{ exp.role }}</h3>
+              <span class="badge">{{ exp.duration }}</span>
+            </div>
+            <p class="subtitle">{{ exp.company }}</p>
+            <p>{{ exp.description }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% elif section == "projects" and portfolio.projects %}
+      <section id="projects" class="section-card">
+        <h2>Projects</h2>
+        <div class="projects-grid">
+          {% for proj in portfolio.projects %}
+          <article class="project-card">
+            {% if proj.image_url %}
+              <img src="{{ proj.image_url }}" alt="{{ proj.title }}" class="project-img" />
+            {% endif %}
+            <div class="project-body">
+              <h3>{{ proj.title }}</h3>
+              <p>{{ proj.description }}</p>
+              {% if proj.tech_stack %}
+              <div class="tags">
+                {% for tech in proj.tech_stack %}
+                  <span class="tag">{{ tech }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
+              <div class="project-links">
+                {% if proj.live_url %}<a href="{{ proj.live_url }}" target="_blank" rel="noreferrer">Live Demo &rarr;</a>{% endif %}
+                {% if proj.repo_url %}<a href="{{ proj.repo_url }}" target="_blank" rel="noreferrer">Source Code &rarr;</a>{% endif %}
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% elif section == "skills" and portfolio.skills %}
+      <section id="skills" class="section-card">
+        <h2>Skills</h2>
+        <div class="tags">
+          {% for skill in portfolio.skills %}
+            <span class="skill-pill">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% elif section == "education" and portfolio.education %}
+      <section id="education" class="section-card">
+        <h2>Education</h2>
+        <div class="timeline">
+          {% for edu in portfolio.education %}
+          <article class="item-card">
+            <div class="item-header">
+              <h3>{{ edu.degree }}</h3>
+              <span class="badge">{{ edu.year }}</span>
+            </div>
+            <p class="subtitle">{{ edu.institution }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% elif section == "contact" and has_contact %}
+      <section id="contact" class="section-card">
+        <h2>Get In Touch</h2>
+        <div class="contact-links">
+          {% if portfolio.email %}<a href="mailto:{{ portfolio.email }}" class="btn-primary">Email Me</a>{% endif %}
+          {% if portfolio.socials.github %}<a href="{{ portfolio.socials.github }}" target="_blank" rel="noreferrer" class="btn-outline">GitHub</a>{% endif %}
+          {% if portfolio.socials.linkedin %}<a href="{{ portfolio.socials.linkedin }}" target="_blank" rel="noreferrer" class="btn-outline">LinkedIn</a>{% endif %}
+          {% if portfolio.socials.twitter %}<a href="{{ portfolio.socials.twitter }}" target="_blank" rel="noreferrer" class="btn-outline">Twitter</a>{% endif %}
+          {% if portfolio.socials.website %}<a href="{{ portfolio.socials.website }}" target="_blank" rel="noreferrer" class="btn-outline">Website</a>{% endif %}
+        </div>
+      </section>
+      {% endif %}
+    {% endfor %}
+  </main>
+
+  <footer class="footer">
+    <p>&copy; {{ portfolio.name }}. Built with AI Portfolio Generator.</p>
+  </footer>
+</body>
+</html>
